@@ -11,22 +11,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Silkscreen:wght@400;700&family=Space+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/base.css">
 <style>
-:root { --bg: #0b0a0f; --bg2: #15131c; --ink: #efeaf7; --mute: #7d7690; --line: #2a2634; --accent: #c8a6ff; --light-bg: #ece6f6; --light-ink: #110e18; }
+:root { --bg: #0b0a0f; --bg2: #15131c; --ink: #efeaf7; --mute: #7d7690; --line: #2a2634; --accent: #c8a6ff; --light-bg: #ece6f6; --light-ink: #110e18;
+  --holo: linear-gradient(100deg,#9fd8ff,#c8a6ff,#ff9fd6,#ffe3a8); }
 body { text-transform: none; letter-spacing: .01em; }
 .nav, .side, .hero .foot, footer, .cols h3, .sec-head h2, .ev .st, .btn, .crew figcaption span { text-transform: uppercase; }
 .hero h1 { font: 500 clamp(30px, 4.6vw, 72px)/.95 var(--brand); letter-spacing: -.035em; text-indent: 0; text-align: left; text-align-last: left; color: #0b0a0f; }
 .reveal { font: 500 clamp(24px, 3.2vw, 46px)/1.02 var(--brand); letter-spacing: -.03em; text-align: left; text-align-last: left; }
-.reveal .w { color: #2f2b3a; } .reveal .w.on { background: linear-gradient(100deg,#9fd8ff,#c8a6ff,#ff9fd6,#ffe3a8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.reveal .w { color: #2f2b3a; } .reveal .w.on { background: var(--holo); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ev h3, .ev time, .links b, .crew .ph { font-family: var(--brand); font-weight: 600; letter-spacing: -.02em; }
 .ev time { font-size: 20px; }
 .ev, .player { border-radius: 14px; }
 .marquee .track { color: #2c2836; } .marquee .track span:nth-child(4n+1) { filter: none; color: transparent; -webkit-text-stroke: 1px #8a7fb0; }
 .hero .bracket { color: #0b0a0f; } .hero .bracket::before, .hero .bracket::after { border-color: #0b0a0f; }
 .hero .foot, .nav > .tick { color: #0b0a0f; }
-.menu { background: rgba(11,10,15,.8); color: #efeaf7; }
+.menu { background: rgba(11,10,15,.8); color: #efeaf7; border-radius: 10px; }
 .crew .ph { background: linear-gradient(140deg,#cfe9ff,#e3d3ff 45%,#ffd3ec 75%,#fff0cf); color: rgba(17,14,24,.35); border-radius: 10px; }
 .wave i { background: linear-gradient(#c8a6ff, #ff9fd6); }
-.menu { border-radius: 10px; }
 </style>
 </head>
 <body class="v2">
@@ -117,22 +117,21 @@ body { text-transform: none; letter-spacing: .01em; }
 const logo = new Image(); logo.src = '../shared/logo.png';
 const ready = Promise.all([new Promise(r => { logo.onload = r; logo.onerror = r; }), document.fonts.ready]);
 MurmureFX(document.getElementById('fx'), { ready, grid: 26, amount: .09,
-  draw(c, w, h) {
+  draw(c, w, h, t) {
     const bands = ['#9fd8ff', '#c8a6ff', '#ff9fd6', '#ffe3a8', '#9fffe0', '#b7c4ff'];
     const g = c.createLinearGradient(0, 0, w, h);
     bands.forEach((b, i) => g.addColorStop(i / (bands.length - 1), b));
     c.fillStyle = g; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 7; i++) {
-      const x = w * ((i * 0.37 + .1) % 1), y = h * ((i * 0.53 + .2) % 1), r = Math.max(w, h) * (.25 + (i % 3) * .1);
+      const x = w * ((i * 0.37 + .1 + Math.sin(t * .23 + i) * .08 * (t > 0)) % 1), y = h * ((i * 0.53 + .2 + Math.cos(t * .19 + i * 2) * .1 * (t > 0)) % 1), r = Math.max(w, h) * (.25 + (i % 3) * .1);
       const rg = c.createRadialGradient(x, y, 0, x, y, r);
       rg.addColorStop(0, bands[(i + 2) % bands.length] + 'cc'); rg.addColorStop(1, bands[(i + 2) % bands.length] + '00');
       c.fillStyle = rg; c.fillRect(0, 0, w, h);
     }
-    c.fillStyle = 'rgba(11,10,15,.92)';
-    c.font = '600 100px Montserrat'; const fs = Math.min(100 * w * .84 / c.measureText('murmure').width, h * .42);
+    c.font = '600 100px Montserrat'; const fs = Math.min(100 * w * 0.84 / c.measureText('murmure').width, h * .42);
     c.font = '600 ' + Math.round(fs) + 'px Montserrat';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('murmure', w / 2, h * .36);
+    c.fillStyle = 'rgba(11,10,15,.92)'; c.fillText('murmure', w / 2, h * 0.36);
   }
 });
 </script>

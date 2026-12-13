@@ -53,16 +53,22 @@
     const src = document.createElement('canvas'), sctx = src.getContext('2d');
     const m = { x: .5, y: .5, px: .5, py: .5, vx: 0, vy: 0 };
 
-    function paint() {
-      const r = Math.min(window.devicePixelRatio || 1, 1.5);
+    let R = 1;
+    function upload(time) {
       const w = canvas.clientWidth, h = canvas.clientHeight;
-      canvas.width = Math.round(w * r); canvas.height = Math.round(h * r);
-      src.width = canvas.width; src.height = canvas.height;
-      sctx.setTransform(r, 0, 0, r, 0, 0);
-      o.draw(sctx, w, h);
+      sctx.setTransform(src.width / w, 0, 0, src.height / h, 0, 0);
+      o.draw(sctx, w, h, time || 0);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, imgTex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    }
+    function paint() {
+      R = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      canvas.width = Math.round(w * R); canvas.height = Math.round(h * R);
+      const ts = o.animate ? .5 : R;               // animated textures are redrawn every frame: draw them at half size
+      src.width = Math.round(w * ts); src.height = Math.round(h * ts);
+      upload(0);
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
     function move(e) {
@@ -72,7 +78,9 @@
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('resize', paint);
 
-    function frame() {
+    let fc = 0;
+    function frame(now) {
+      if (o.animate && (++fc & 1)) upload(now / 1000);
       m.vx = m.x - m.px; m.vy = m.y - m.py; m.px = m.x; m.py = m.y;
       const asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), rad = o.radius;
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {

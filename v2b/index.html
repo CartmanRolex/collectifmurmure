@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collectif Murmure — Holo Chrome</title>
+<meta name="description" content="Collectif Murmure, collectif de DJ à Lausanne. Variante Holo Chrome.">
+<link rel="icon" href="../shared/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Silkscreen:wght@400;700&family=Space+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root { --bg: #0b0a0f; --bg2: #15131c; --ink: #efeaf7; --mute: #7d7690; --line: #2a2634; --accent: #c8a6ff; --light-bg: #ece6f6; --light-ink: #110e18;
+  --holo: linear-gradient(100deg,#9fd8ff,#c8a6ff,#ff9fd6,#ffe3a8); }
+body { text-transform: none; letter-spacing: .01em; }
+.nav, .side, .hero .foot, footer, .cols h3, .sec-head h2, .ev .st, .btn, .crew figcaption span { text-transform: uppercase; }
+.hero h1 { font: 500 clamp(30px, 4.6vw, 72px)/.95 var(--brand); letter-spacing: -.035em; text-indent: 0; text-align: left; text-align-last: left; color: #0b0a0f; }
+.reveal { font: 500 clamp(24px, 3.2vw, 46px)/1.02 var(--brand); letter-spacing: -.03em; text-align: left; text-align-last: left; }
+.reveal .w { color: #2f2b3a; } .reveal .w.on { background: var(--holo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ev h3, .ev time, .links b, .crew .ph { font-family: var(--brand); font-weight: 600; letter-spacing: -.02em; }
+.ev time { font-size: 20px; }
+.ev, .player { border-radius: 14px; }
+.marquee .track { color: #2c2836; } .marquee .track span:nth-child(4n+1) { filter: none; color: transparent; -webkit-text-stroke: 1px #8a7fb0; }
+.hero .bracket { color: #0b0a0f; } .hero .bracket::before, .hero .bracket::after { border-color: #0b0a0f; }
+.hero .foot, .nav > .tick { color: #0b0a0f; }
+.menu { background: rgba(11,10,15,.8); color: #efeaf7; border-radius: 10px; }
+.crew .ph { background: linear-gradient(140deg,#cfe9ff,#e3d3ff 45%,#ffd3ec 75%,#fff0cf); color: rgba(17,14,24,.35); border-radius: 10px; }
+.wave i { background: linear-gradient(#c8a6ff, #ff9fd6); }
+
+:root { --bg: #060509; --bg2: #0f0d14; }
+.hero h1 { color: var(--ink); }
+.hero .foot, .nav > .tick, .hero .bracket { color: var(--ink); } .hero .bracket::before, .hero .bracket::after { border-color: var(--mute); }
+.chrome, .reveal .w.on, .links b, .ev h3, .marquee .track span { background: linear-gradient(100deg,#d9d9e0 0%,#9fd8ff 18%,#f4f4f8 30%,#c8a6ff 45%,#ffffff 55%,#ff9fd6 70%,#d0d0d8 85%,#9fffe0 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: chrome 9s linear infinite; }
+@keyframes chrome { to { background-position: 300% 0; } }
+.marquee .track span { filter: none !important; -webkit-text-stroke: 0 !important; opacity: .35; }
+.marquee .track span:nth-child(3n) { opacity: 1; }
+.ev, .player { border: 1px solid transparent; background: linear-gradient(var(--bg2), var(--bg2)) padding-box, linear-gradient(100deg,#9fd8ff,#c8a6ff,#ff9fd6,#ffe3a8,#9fffe0) border-box; }
+.ev.past { background: linear-gradient(var(--bg2), var(--bg2)) padding-box, linear-gradient(100deg,#3a3550,#2a2634) border-box; }
+.light { background: #0f0d14; color: var(--ink); } .light .sec-head h2 { color: var(--ink); }
+.crew .ph { background: #000 center / 80% no-repeat url(../shared/logo.png); color: transparent; border: 1px solid #2a2634; }
+.crew figure:nth-child(2) .ph { filter: hue-rotate(60deg); } .crew figure:nth-child(3) .ph { filter: hue-rotate(140deg); } .crew figure:nth-child(4) .ph { filter: hue-rotate(220deg); }
+.crew figcaption span { color: var(--mute); }
+.crew figure::before, .crew figure::after { border-color: #444; }
+</style>
+</head>
+<body class="v2b">
+
+<div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="side l" aria-hidden="true">CM-26</div><div class="side r" aria-hidden="true">Holo Chrome</div>
+
+<header class="nav">
+  <span class="tick">Lausanne</span>
+  <span class="tick">Chrome</span>
+  <div class="menu">
+    <img class="mark" src="../shared/logo.png" alt="">
+    <ul>
+      <li><a class="cur" href="#top">Index</a></li><li><a href="#agenda">Agenda</a></li>
+      <li><a href="#collectif">Collectif</a></li><li><a href="#residents">Résidents</a></li>
+      <li><a href="#ecouter">Écouter</a></li><li><a href="#contact">Contact</a></li>
+    </ul>
+    <span class="clock" data-clock>--:--:--</span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <canvas id="fx" aria-label="Logo Collectif Murmure, déformé par la souris"></canvas>
+    <div class="h-text">
+      <h1>murmure joue pour celles et ceux qui restent jusqu'à la fermeture.</h1>
+      <p class="bracket">Des DJ sets qui montent doucement et ne redescendent pas. House, minimal, techno : on joue pour les pistes qui restent jusqu'à la fermeture.</p>
+    </div>
+    <div class="foot"><span>↓ Scroll</span><span>2026 [C]</span></div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track"><span>murmure</span> <span>murmure</span> <span>murmure</span> <span>murmure</span> <span>murmure</span> <span>murmure</span> <span>murmure</span> <span>murmure</span></div></div>
+
+  <section id="collectif" class="sec">
+    <div class="sec-head"><h2>Collectif</h2>
+      <p class="reveal">Murmure est né à Lausanne. Un groupe d'amis derrière les platines, quelques soirées qui ont débordé, et l'envie de faire danser la ville à voix basse, puis de plus en plus fort.</p>
+    </div>
+    <div class="cols">
+      <div><h3>Origine</h3><p>[À compléter] Quand et comment le collectif s'est formé, les premières soirées, les premiers lieux.</p></div>
+      <div><h3>Le son</h3><p>[À compléter] Les genres joués, les influences, ce qui fait une soirée Murmure.</p></div>
+      <div><h3>Aujourd'hui</h3><p>Des soirées dans les bars et clubs lausannois, des collaborations (EHL WaterSport Committee, Le Bleu Lézard), et la suite à venir.</p></div>
+    </div>
+  </section>
+
+  <section id="agenda" class="sec">
+    <div class="sec-head"><h2>Agenda</h2><p class="reveal">Les prochaines dates tombent d'abord sur Instagram. Restez près des enceintes.</p></div>
+    <div class="events">
+      <article class="ev next"><time>À venir</time><div><h3>Prochaine date</h3><p>Lieu et line-up bientôt annoncés</p></div><a class="btn st" href="https://www.instagram.com/collectifmurmure/" target="_blank" rel="noopener">Me prévenir</a></article>
+      <article class="ev past"><time>15.05.25</time><div><h3>Le Bleu Lézard</h3><p>Thirsty Thursday · 22:00 – 02:00 · entrée libre · Rue Enning 10, Lausanne</p></div><span class="st">Archive</span></article>
+      <article class="ev past"><time>01.05.25</time><div><h3>La Rincette</h3><p>Murmure × EHL WaterSport Committee · Pyramides de Vidy, Lausanne</p></div><span class="st">Archive</span></article>
+    </div>
+  </section>
+
+  <section id="residents" class="sec light">
+    <div class="sec-head"><h2>Résidents</h2><p>[À compléter] Noms, photos et styles des DJ du collectif.</p></div>
+    <div class="crew">
+      <figure><div class="ph">R1</div><figcaption><b>DJ 1</b><span>R-01 · House / Minimal</span></figcaption></figure>
+      <figure><div class="ph">R2</div><figcaption><b>DJ 2</b><span>R-02 · Techno</span></figcaption></figure>
+      <figure><div class="ph">R3</div><figcaption><b>DJ 3</b><span>R-03 · Disco / Edits</span></figcaption></figure>
+      <figure><div class="ph">R4</div><figcaption><b>DJ 4</b><span>R-04 · Breaks</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="ecouter" class="sec">
+    <div class="sec-head"><h2>Écouter</h2><p class="reveal">Les sets et playlists de nos artistes, en attendant la prochaine soirée.</p></div>
+    <div class="player">
+      <span class="play">▶</span>
+      <div class="wave" aria-hidden="true"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.37s"></i><i style="animation-delay:-0.74s"></i><i style="animation-delay:-1.11s"></i><i style="animation-delay:-0.28s"></i><i style="animation-delay:-0.65s"></i><i style="animation-delay:-1.02s"></i><i style="animation-delay:-0.19s"></i><i style="animation-delay:-0.56s"></i><i style="animation-delay:-0.93s"></i><i style="animation-delay:-0.10s"></i><i style="animation-delay:-0.47s"></i><i style="animation-delay:-0.84s"></i><i style="animation-delay:-0.01s"></i><i style="animation-delay:-0.38s"></i><i style="animation-delay:-0.75s"></i><i style="animation-delay:-1.12s"></i><i style="animation-delay:-0.29s"></i><i style="animation-delay:-0.66s"></i><i style="animation-delay:-1.03s"></i><i style="animation-delay:-0.20s"></i><i style="animation-delay:-0.57s"></i><i style="animation-delay:-0.94s"></i><i style="animation-delay:-0.11s"></i><i style="animation-delay:-0.48s"></i><i style="animation-delay:-0.85s"></i><i style="animation-delay:-0.02s"></i><i style="animation-delay:-0.39s"></i><i style="animation-delay:-0.76s"></i><i style="animation-delay:-1.13s"></i><i style="animation-delay:-0.30s"></i><i style="animation-delay:-0.67s"></i><i style="animation-delay:-1.04s"></i><i style="animation-delay:-0.21s"></i><i style="animation-delay:-0.58s"></i><i style="animation-delay:-0.95s"></i><i style="animation-delay:-0.12s"></i><i style="animation-delay:-0.49s"></i><i style="animation-delay:-0.86s"></i><i style="animation-delay:-0.03s"></i><i style="animation-delay:-0.40s"></i><i style="animation-delay:-0.77s"></i><i style="animation-delay:-1.14s"></i><i style="animation-delay:-0.31s"></i><i style="animation-delay:-0.68s"></i><i style="animation-delay:-1.05s"></i><i style="animation-delay:-0.22s"></i><i style="animation-delay:-0.59s"></i></div>
+      <span class="btn" aria-disabled="true">SoundCloud [bientôt]</span>
+    </div>
+  </section>
+
+  <section id="contact" class="sec">
+    <div class="sec-head"><h2>Contact</h2><p></p></div>
+    <div class="links">
+      <a href="mailto:info@collectifmurmure.ch"><small>Bookings</small><b>info@collectifmurmure.ch</b><small>↗</small></a>
+      <a href="https://www.instagram.com/collectifmurmure/" target="_blank" rel="noopener"><small>Instagram</small><b>@collectifmurmure</b><small>↗</small></a>
+      <a aria-disabled="true"><small>Billetterie</small><b>Bientôt</b><small>—</small></a>
+    </div>
+  </section>
+</main>
+
+<footer><span>Collectif Murmure © 2026</span><span>Ébauche · Holo Chrome</span><span data-clock></span></footer>
+
+<script src="../shared/ui.js"></script>
+<script src="../shared/fx.js"></script>
+<script>
+const logo = new Image(); logo.src = '../shared/logo.png';
+const ready = Promise.all([new Promise(r => { logo.onload = r; logo.onerror = r; }), document.fonts.ready]);
+MurmureFX(document.getElementById('fx'), { ready, grid: 30, amount: .07,
+  draw(c, w, h, t) {
+    c.fillStyle = '#060509'; c.fillRect(0, 0, w, h);
+    const s = Math.min(w, h) * .95, cx = w / 2, cy = h * .4;
+    const halo = c.createRadialGradient(cx, cy, s * .1, cx, cy, s * .75);
+    halo.addColorStop(0, 'rgba(200,166,255,.35)'); halo.addColorStop(.5, 'rgba(159,216,255,.12)'); halo.addColorStop(1, 'rgba(6,5,9,0)');
+    c.fillStyle = halo; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) {                       // thin light rays
+      const a = i / 26 * Math.PI * 2; c.strokeStyle = 'rgba(255,255,255,' + (.03 + (i % 3) * .02) + ')'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * w, cy + Math.sin(a) * w); c.stroke();
+    }
+    c.font = '600 100px Montserrat'; const fs = Math.min(100 * w * 0.86 / c.measureText('murmure').width, h * .42);
+    c.font = '600 ' + Math.round(fs) + 'px Montserrat';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    const tg = c.createLinearGradient(w * .1, 0, w * .9, 0);
+    ['#d9d9e0', '#9fd8ff', '#f4f4f8', '#c8a6ff', '#ffffff', '#ff9fd6', '#d0d0d8'].forEach((b, i, a) => tg.addColorStop(i / (a.length - 1), b));
+    c.fillStyle = tg; c.fillText('murmure', w / 2, h * 0.4);
+  }
+});
+</script>
+</body>
+</html>

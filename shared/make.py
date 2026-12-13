@@ -103,7 +103,7 @@ TPL = r'''<!doctype html>
 const logo = new Image(); logo.src = '../shared/logo.png';
 const ready = Promise.all([new Promise(r => {{ logo.onload = r; logo.onerror = r; }}), document.fonts.ready]);
 MurmureFX(document.getElementById('fx'), {{ ready, {fxopts}
-  draw(c, w, h) {{
+  draw(c, w, h, t) {{
 {draw}
   }}
 }});
@@ -114,91 +114,132 @@ MurmureFX(document.getElementById('fx'), {{ ready, {fxopts}
 
 WAVE = ''.join(f'<i style="animation-delay:-{(i*37)%120/100:.2f}s"></i>' for i in range(48))
 
-V = {
-  'v1': dict(
-    label='Signal', tag='Dans le noir', cls='v1',
-    headline='Le collectif DJ qui murmure à l\'oreille des nuits lausannoises.',
-    marquee=' '.join(['<span>murmure</span>'] * 8),
-    loader='<div class="loader" aria-hidden="true"><div class="bar"><span class="pct">000%</span></div></div>',
-    fxopts='grid: 34,',
-    css='',
-    draw='''    c.fillStyle = '#0a0a0a'; c.fillRect(0, 0, w, h);
-    const s = Math.min(w, h) * .62;
-    c.globalAlpha = .9; c.drawImage(logo, (w - s) / 2, (h - s) / 2 - h * .08, s, s); c.globalAlpha = 1;
-    const g = c.createRadialGradient(w / 2, h / 2, s * .2, w / 2, h / 2, Math.max(w, h) * .7);
-    g.addColorStop(0, 'rgba(10,10,10,0)'); g.addColorStop(1, 'rgba(10,10,10,.85)');
-    c.fillStyle = g; c.fillRect(0, 0, w, h);''',
-  ),
-  'v2': dict(
-    label='Holo', tag='Iridescent', cls='v2',
-    headline='murmure joue pour celles et ceux qui restent jusqu\'à la fermeture.',
-    marquee=' '.join(['<span>murmure</span><span>✶</span>'] * 6),
-    loader='', fxopts='grid: 26, amount: .09,',
-    css='''
-:root { --bg: #0b0a0f; --bg2: #15131c; --ink: #efeaf7; --mute: #7d7690; --line: #2a2634; --accent: #c8a6ff; --light-bg: #ece6f6; --light-ink: #110e18; }
+HOLO_BANDS = "const bands = ['#9fd8ff', '#c8a6ff', '#ff9fd6', '#ffe3a8', '#9fffe0', '#b7c4ff'];"
+
+def fit_word(fill, k=.84, y=.36, extra=''):
+    return f'''    c.font = '600 100px Montserrat'; const fs = Math.min(100 * w * {k} / c.measureText('murmure').width, h * .42);
+    c.font = '600 ' + Math.round(fs) + 'px Montserrat';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+{extra}    c.fillStyle = {fill}; c.fillText('murmure', w / 2, h * {y});'''
+
+HOLO_BG = f'''    {HOLO_BANDS}
+    const g = c.createLinearGradient(0, 0, w, h);
+    bands.forEach((b, i) => g.addColorStop(i / (bands.length - 1), b));
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 7; i++) {{
+      const x = w * ((i * 0.37 + .1 + Math.sin(t * .23 + i) * .08 * (t > 0)) % 1), y = h * ((i * 0.53 + .2 + Math.cos(t * .19 + i * 2) * .1 * (t > 0)) % 1), r = Math.max(w, h) * (.25 + (i % 3) * .1);
+      const rg = c.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, bands[(i + 2) % bands.length] + 'cc'); rg.addColorStop(1, bands[(i + 2) % bands.length] + '00');
+      c.fillStyle = rg; c.fillRect(0, 0, w, h);
+    }}
+'''
+
+V2CSS = '''
+:root { --bg: #0b0a0f; --bg2: #15131c; --ink: #efeaf7; --mute: #7d7690; --line: #2a2634; --accent: #c8a6ff; --light-bg: #ece6f6; --light-ink: #110e18;
+  --holo: linear-gradient(100deg,#9fd8ff,#c8a6ff,#ff9fd6,#ffe3a8); }
 body { text-transform: none; letter-spacing: .01em; }
 .nav, .side, .hero .foot, footer, .cols h3, .sec-head h2, .ev .st, .btn, .crew figcaption span { text-transform: uppercase; }
 .hero h1 { font: 500 clamp(30px, 4.6vw, 72px)/.95 var(--brand); letter-spacing: -.035em; text-indent: 0; text-align: left; text-align-last: left; color: #0b0a0f; }
 .reveal { font: 500 clamp(24px, 3.2vw, 46px)/1.02 var(--brand); letter-spacing: -.03em; text-align: left; text-align-last: left; }
-.reveal .w { color: #2f2b3a; } .reveal .w.on { background: linear-gradient(100deg,#9fd8ff,#c8a6ff,#ff9fd6,#ffe3a8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.reveal .w { color: #2f2b3a; } .reveal .w.on { background: var(--holo); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ev h3, .ev time, .links b, .crew .ph { font-family: var(--brand); font-weight: 600; letter-spacing: -.02em; }
 .ev time { font-size: 20px; }
 .ev, .player { border-radius: 14px; }
 .marquee .track { color: #2c2836; } .marquee .track span:nth-child(4n+1) { filter: none; color: transparent; -webkit-text-stroke: 1px #8a7fb0; }
 .hero .bracket { color: #0b0a0f; } .hero .bracket::before, .hero .bracket::after { border-color: #0b0a0f; }
 .hero .foot, .nav > .tick { color: #0b0a0f; }
-.menu { background: rgba(11,10,15,.8); color: #efeaf7; }
+.menu { background: rgba(11,10,15,.8); color: #efeaf7; border-radius: 10px; }
 .crew .ph { background: linear-gradient(140deg,#cfe9ff,#e3d3ff 45%,#ffd3ec 75%,#fff0cf); color: rgba(17,14,24,.35); border-radius: 10px; }
 .wave i { background: linear-gradient(#c8a6ff, #ff9fd6); }
-.menu { border-radius: 10px; }
-''',
-    draw='''    const bands = ['#9fd8ff', '#c8a6ff', '#ff9fd6', '#ffe3a8', '#9fffe0', '#b7c4ff'];
-    const g = c.createLinearGradient(0, 0, w, h);
-    bands.forEach((b, i) => g.addColorStop(i / (bands.length - 1), b));
-    c.fillStyle = g; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 7; i++) {
-      const x = w * ((i * 0.37 + .1) % 1), y = h * ((i * 0.53 + .2) % 1), r = Math.max(w, h) * (.25 + (i % 3) * .1);
-      const rg = c.createRadialGradient(x, y, 0, x, y, r);
-      rg.addColorStop(0, bands[(i + 2) % bands.length] + 'cc'); rg.addColorStop(1, bands[(i + 2) % bands.length] + '00');
-      c.fillStyle = rg; c.fillRect(0, 0, w, h);
-    }
-    c.fillStyle = 'rgba(11,10,15,.92)';
-    c.font = '600 100px Montserrat'; const fs = Math.min(100 * w * .84 / c.measureText('murmure').width, h * .42);
-    c.font = '600 ' + Math.round(fs) + 'px Montserrat';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('murmure', w / 2, h * .36);''',
+'''
+
+V = {
+  'v2': dict(
+    label='Holo', tag='Iridescent', cls='v2',
+    headline='murmure joue pour celles et ceux qui restent jusqu\'à la fermeture.',
+    marquee=' '.join(['<span>murmure</span><span>✶</span>'] * 6),
+    loader='', fxopts='grid: 26, amount: .09,', css=V2CSS,
+    draw=HOLO_BG + fit_word("'rgba(11,10,15,.92)'"),
   ),
-  'v3': dict(
-    label='Papier', tag='Blanc cassé', cls='v3',
-    headline='Murmure. DJ sets, soirées et bruits de fond depuis Lausanne.',
-    marquee=' '.join(['<span>murmure</span>'] * 8),
-    loader='<div class="loader" aria-hidden="true"><div class="bar"><span class="pct">000%</span></div></div>',
-    fxopts='grid: 40, amount: .05,',
-    css='''
-:root { --bg: #e6e6e3; --bg2: #dcdcd8; --ink: #0d0d0d; --mute: #85857f; --line: #c4c4bf; --accent: #c13243; --light-bg: #0d0d0d; --light-ink: #e6e6e3; }
-body::after { background: repeating-linear-gradient(to bottom, rgba(0,0,0,.03) 0 1px, transparent 1px 3px); }
-.reveal .w { color: #c2c2bd; } .reveal .w.on { color: var(--ink); }
-.marquee .track { color: #c9c9c4; } .marquee .track span:nth-child(2n) { color: var(--ink); }
-.menu .mark { filter: grayscale(1) contrast(1.4) invert(1); }
-.ev.next { background: var(--ink); color: var(--bg); } .ev.next p { color: #9a9a95; }
-.crew .ph { background: #1d1d1d; color: #555; }
-.crew figure::before, .crew figure::after { border-color: #555; }
-.light .crew figcaption span { color: #8a8a85; }
-.loader .pct { color: var(--ink); } .loader .bar::before { background: var(--accent); }
-.wave i { background: var(--ink); }
-.hero h1 { color: var(--ink); }
+  # light, pastel all the way down, frosted-glass cards
+  'v2a': dict(
+    label='Holo Jour', tag='Pastel', cls='v2a',
+    headline='murmure joue pour celles et ceux qui restent jusqu\'à la fermeture.',
+    marquee=' '.join(['<span>murmure</span><span>✶</span>'] * 6),
+    loader='', fxopts='grid: 26, amount: .09,',
+    css=V2CSS + '''
+:root { --bg: #f4f1f8; --bg2: rgba(255,255,255,.55); --ink: #15121d; --mute: #8a8398; --line: #ddd6e8; --accent: #8b5cf6; --light-bg: #15121d; --light-ink: #f4f1f8; }
+body { background: radial-gradient(60vw 60vw at 90% 30%, #e7dcff 0, transparent 60%), radial-gradient(50vw 50vw at 0% 70%, #ffe0f0 0, transparent 60%), radial-gradient(50vw 50vw at 80% 100%, #d9f3ff 0, transparent 60%), var(--bg); background-attachment: fixed; }
+body::after { background: repeating-linear-gradient(to bottom, rgba(0,0,0,.025) 0 1px, transparent 1px 3px); }
+.corners i { border-color: #b6aec4; }
+.menu { background: rgba(255,255,255,.7); color: var(--ink); } .menu a { color: #8a8398; } .menu a.cur, .menu a:hover { color: var(--ink); }
+.reveal .w { color: #d6d0e0; } .reveal .w.on { background: linear-gradient(100deg,#5b8cff,#8b5cf6,#e0559f,#e8a33c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ev, .player { backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 10px 40px rgba(80,60,120,.08); }
+.marquee .track { color: #e2dcec; } .marquee .track span:nth-child(4n+1) { -webkit-text-stroke: 1px #b4a7d6; }
+.crew .ph { color: rgba(255,255,255,.5); }
+.light .crew figure::before, .light .crew figure::after { border-color: #555; }
+.wave i { background: linear-gradient(#8b5cf6, #e0559f); }
+.links a:hover { color: #8b5cf6; }
 ''',
-    draw='''    c.fillStyle = '#e6e6e3'; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#0d0d0d';
-    c.font = '600 100px Montserrat'; const fs = Math.min(100 * w * .88 / c.measureText('murmure').width, h * .42);
-    c.font = '600 ' + Math.round(fs) + 'px Montserrat';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('murmure', w / 2, h * .36);
-    const s = Math.min(w, h) * .2;
-    c.save(); c.filter = 'grayscale(1) contrast(1.3)';
-    c.beginPath(); c.arc(w * .86, h * .12 + s / 2, s / 2, 0, 7); c.clip();
-    c.drawImage(logo, w * .86 - s / 2, h * .12, s, s); c.restore();
-    c.fillStyle = '#c13243'; c.fillRect(w * .06, h * .58, w * .12, 6);''',
+    draw=HOLO_BG + '''    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, 0, w, h);
+''' + fit_word("'#15121d'"),
+  ),
+  # dark, chrome-holographic type, iridescent outlines
+  'v2b': dict(
+    label='Holo Chrome', tag='Chrome', cls='v2b',
+    headline='murmure joue pour celles et ceux qui restent jusqu\'à la fermeture.',
+    marquee=' '.join(['<span>murmure</span>'] * 8),
+    loader='', fxopts='grid: 30, amount: .07,',
+    css=V2CSS + '''
+:root { --bg: #060509; --bg2: #0f0d14; }
+.hero h1 { color: var(--ink); }
+.hero .foot, .nav > .tick, .hero .bracket { color: var(--ink); } .hero .bracket::before, .hero .bracket::after { border-color: var(--mute); }
+.chrome, .reveal .w.on, .links b, .ev h3, .marquee .track span { background: linear-gradient(100deg,#d9d9e0 0%,#9fd8ff 18%,#f4f4f8 30%,#c8a6ff 45%,#ffffff 55%,#ff9fd6 70%,#d0d0d8 85%,#9fffe0 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: chrome 9s linear infinite; }
+@keyframes chrome { to { background-position: 300% 0; } }
+.marquee .track span { filter: none !important; -webkit-text-stroke: 0 !important; opacity: .35; }
+.marquee .track span:nth-child(3n) { opacity: 1; }
+.ev, .player { border: 1px solid transparent; background: linear-gradient(var(--bg2), var(--bg2)) padding-box, linear-gradient(100deg,#9fd8ff,#c8a6ff,#ff9fd6,#ffe3a8,#9fffe0) border-box; }
+.ev.past { background: linear-gradient(var(--bg2), var(--bg2)) padding-box, linear-gradient(100deg,#3a3550,#2a2634) border-box; }
+.light { background: #0f0d14; color: var(--ink); } .light .sec-head h2 { color: var(--ink); }
+.crew .ph { background: #000 center / 80% no-repeat url(../shared/logo.png); color: transparent; border: 1px solid #2a2634; }
+.crew figure:nth-child(2) .ph { filter: hue-rotate(60deg); } .crew figure:nth-child(3) .ph { filter: hue-rotate(140deg); } .crew figure:nth-child(4) .ph { filter: hue-rotate(220deg); }
+.crew figcaption span { color: var(--mute); }
+.crew figure::before, .crew figure::after { border-color: #444; }
+''',
+    draw='''    c.fillStyle = '#060509'; c.fillRect(0, 0, w, h);
+    const s = Math.min(w, h) * .95, cx = w / 2, cy = h * .4;
+    const halo = c.createRadialGradient(cx, cy, s * .1, cx, cy, s * .75);
+    halo.addColorStop(0, 'rgba(200,166,255,.35)'); halo.addColorStop(.5, 'rgba(159,216,255,.12)'); halo.addColorStop(1, 'rgba(6,5,9,0)');
+    c.fillStyle = halo; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) {                       // thin light rays
+      const a = i / 26 * Math.PI * 2; c.strokeStyle = 'rgba(255,255,255,' + (.03 + (i % 3) * .02) + ')'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * w, cy + Math.sin(a) * w); c.stroke();
+    }
+''' + fit_word("tg", k=.86, y=.4, extra='''    const tg = c.createLinearGradient(w * .1, 0, w * .9, 0);
+    ['#d9d9e0', '#9fd8ff', '#f4f4f8', '#c8a6ff', '#ffffff', '#ff9fd6', '#d0d0d8'].forEach((b, i, a) => tg.addColorStop(i / (a.length - 1), b));
+'''),
+  ),
+  # animated liquid gradient, outlined wordmark, big editorial headings
+  'v2c': dict(
+    label='Holo Liquide', tag='Liquide', cls='v2c',
+    headline='murmure joue pour celles et ceux qui restent jusqu\'à la fermeture.',
+    marquee=' '.join(['<span>murmure</span><span>✶</span>'] * 6),
+    loader='', fxopts='grid: 22, amount: .11, animate: true,',
+    css=V2CSS + '''
+.hero h1, .hero .foot, .nav > .tick, .hero .bracket { color: #0b0a0f; }
+.sec-head { grid-template-columns: 1fr; gap: 28px; }
+.sec-head h2 { font: 600 clamp(56px, 11vw, 170px)/.85 var(--brand); text-transform: lowercase; letter-spacing: -.05em; background: var(--holo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.light .sec-head h2 { background: linear-gradient(100deg,#5b8cff,#8b5cf6,#e0559f); -webkit-background-clip: text; background-clip: text; }
+.reveal { max-width: 900px; }
+.ev { grid-template-columns: 130px minmax(0, 1fr) auto; background: none; border-radius: 0; border-top: 1px solid var(--line); padding: 30px 0; }
+.ev h3 { font-size: clamp(26px, 4vw, 54px); letter-spacing: -.04em; }
+.marquee .track { font-size: clamp(90px, 18vw, 280px); }
+.crew { gap: 0 8px; } .crew .ph { border-radius: 999px 999px 10px 10px; }
+.player { border-radius: 999px; padding: 22px 30px; }
+@media (max-width: 760px) { .ev { grid-template-columns: 1fr; } .player { border-radius: 18px; } }
+''',
+    draw=HOLO_BG + fit_word("'rgba(255,255,255,.18)'", k=.9, y=.38, extra='') + '''
+    c.lineWidth = Math.max(1.5, w / 700); c.strokeStyle = '#0b0a0f'; c.strokeText('murmure', w / 2, h * .38);''',
   ),
 }
 
